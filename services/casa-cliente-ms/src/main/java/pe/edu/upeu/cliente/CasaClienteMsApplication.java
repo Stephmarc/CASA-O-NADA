@@ -1,5 +1,12 @@
 package pe.edu.upeu.cliente;
-@org.springframework.boot.autoconfigure.SpringBootApplication
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
 public class CasaClienteMsApplication {
- public static void main(String[] args) {org.springframework.boot.SpringApplication.run(CasaClienteMsApplication.class,args);}
+
+    public static void main(String[] args) {
+        SpringApplication.run(CasaClienteMsApplication.class, args);
+    }
 }

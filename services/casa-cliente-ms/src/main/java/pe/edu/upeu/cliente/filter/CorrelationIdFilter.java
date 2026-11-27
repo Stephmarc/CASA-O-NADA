@@ -1,4 +1,4 @@
-package pe.edu.upeu.cliente;
+package pe.edu.upeu.cliente.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

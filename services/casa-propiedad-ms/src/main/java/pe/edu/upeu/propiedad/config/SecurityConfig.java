@@ -1,4 +1,4 @@
-package pe.edu.upeu.cliente;
+package pe.edu.upeu.propiedad.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 
 @Configuration
-@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -39,7 +38,12 @@ public class SecurityConfig {
         http
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/**", "/v3/api-docs/**", "/swagger-ui/**").permitAll().requestMatchers("/api/v1/clientes/me").hasRole("CLIENTE").anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth
+                  .requestMatchers("/actuator/**", "/v3/api-docs/**", "/swagger-ui/**").permitAll()
+                  .requestMatchers("/api/v1/propiedades/*/descontar-stock", "/api/v1/propiedades/*/restaurar-stock").permitAll()
+                  .requestMatchers(HttpMethod.GET,"/api/v1/propiedades/**","/api/v1/tipos-propiedad/**").permitAll()
+                  .requestMatchers("/api/v1/propiedades/**").hasAnyRole("ADMIN", "VENDEDOR")
+                  .anyRequest().hasRole("ADMIN"))
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                 );

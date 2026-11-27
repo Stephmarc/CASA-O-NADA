@@ -1,4 +1,4 @@
-package pe.edu.upeu.propiedad;
+package pe.edu.upeu.propiedad.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
