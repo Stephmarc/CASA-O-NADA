@@ -49,6 +49,9 @@ public class SecurityConfig {
                         // solo CLIENTE reserva, paga y tiene perfil de comprador
                         .requestMatchers("/api/v1/reservas/**", "/api/v1/clientes/me").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.GET, "/api/v1/pagos", "/api/v1/clientes").hasRole("ADMIN")
+                        // el cliente agenda visitas; el vendedor ve las visitas a sus propiedades
+                        .requestMatchers("/api/v1/visitas/agenda").hasRole("VENDEDOR")
+                        .requestMatchers("/api/v1/visitas/**").hasRole("CLIENTE")
                         .requestMatchers("/api/v1/pagos/**").hasRole("CLIENTE")
                         .anyRequest().authenticated()
                 )

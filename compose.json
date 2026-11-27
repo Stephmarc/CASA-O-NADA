@@ -380,6 +380,58 @@
         }
       }
     },
+    "visita": {
+      "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile.java",
+        "args": {
+          "APP": "services/casa-visita-ms"
+        }
+      },
+      "environment": {
+        "SERVER_PORT": "8080",
+        "SPRING_PROFILES_ACTIVE": "${CASA_PROFILE:-dev}",
+        "CONFIG_SERVER_URL": "http://config:8080",
+        "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE": "http://eureka:8080/eureka/",
+        "EUREKA_INSTANCE_HOSTNAME": "visita",
+        "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "false",
+        "EUREKA_INSTANCE_INSTANCE_ID": "visita:8080",
+        "SPRING_DEVTOOLS_RESTART_ENABLED": "false",
+        "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:18180/realms/casa",
+        "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://keycloak:8080/realms/casa/protocol/openid-connect/certs",
+        "SPRING_DATASOURCE_URL": "jdbc:postgresql://postgres:5432/casa_visita_db",
+        "SPRING_DATASOURCE_USERNAME": "casa",
+        "SPRING_DATASOURCE_PASSWORD": "casa-local",
+        "JAVA_TOOL_OPTIONS": "-Xms64m -Xmx384m -XX:+UseSerialGC"
+      },
+      "ports": [
+        "127.0.0.1:18108:8080"
+      ],
+      "volumes": [
+        "./services/casa-visita-ms/logs:/app/logs"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "bash -c \"echo > /dev/tcp/localhost/8080\""
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 30,
+        "start_period": "30s"
+      },
+      "depends_on": {
+        "config": {
+          "condition": "service_healthy"
+        },
+        "eureka": {
+          "condition": "service_healthy"
+        },
+        "postgres": {
+          "condition": "service_healthy"
+        }
+      }
+    },
     "pago": {
       "build": {
         "context": ".",

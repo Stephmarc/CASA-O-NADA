@@ -30,6 +30,10 @@ spring:
               uri: lb://casa-reserva-ms
               predicates:
                 - Path=/api/v1/reservas/**
+            - id: casa-visita-visitas
+              uri: lb://casa-visita-ms
+              predicates:
+                - Path=/api/v1/visitas/**
             - id: casa-pago-consulta
               uri: lb://casa-pago-ms
               predicates:

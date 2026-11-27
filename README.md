@@ -48,8 +48,8 @@ Hay tres roles en Keycloak. Cada usuario tiene uno solo.
 
 | Rol | Usuario demo | Puede | No puede |
 |---|---|---|---|
-| CLIENTE | cliente1, cliente2 | Ver propiedades, guardar su perfil, reservar, ver sus reservas y sus pagos | Gestionar propiedades, ver datos de otros clientes |
-| VENDEDOR | vendedor1 | Crear propiedades y editar o eliminar solo las suyas | Reservar, gestionar tipos, ver pagos o clientes |
+| CLIENTE | cliente1, cliente2 | Ver propiedades, agendar visitas, guardar su perfil, reservar, ver sus reservas y sus pagos | Gestionar propiedades, ver datos de otros clientes |
+| VENDEDOR | vendedor1 | Crear propiedades, editar o eliminar solo las suyas y ver su agenda de visitas | Reservar, gestionar tipos, ver pagos o clientes |
 | ADMIN | admin | Gestionar todas las propiedades y los tipos, ver todos los pagos y clientes | Reservar |
 
 La contraseña de demostración es `Casa2026!`. El Gateway decide por ruta y rol; el servicio dueño del dato vuelve a comprobar quién es el dueño (reservas, pagos y propiedades de un vendedor): lo ajeno responde 404. Quien se registra desde la pantalla de Keycloak queda como CLIENTE. Si el realm ya existía, agrega el rol VENDEDOR y el usuario vendedor1 desde la consola de Keycloak (el JSON solo se importa al crear el realm).
@@ -64,7 +64,8 @@ Los pagos son simulados, sin cobros reales. `TARJETA_RECHAZADA` demuestra la com
 
 ## Estructura
 
-- `services/`: propiedad, reserva, pago, cliente y auth (histórico S07).
+- `services/`: propiedad, visita, reserva, pago, cliente y auth (histórico S07).
+- `docs/MODULOS.md`: microservicios de cada integrante y lo que cada uno debe saber explicar.
 - `infra/`: configuración centralizada, registro y Gateway.
 - `clients/casa-frontend/`: Angular y PKCE.
 - `compose.json`: despliegue integrado. Los compose por carpeta son referencias heredadas para las prácticas; usa el compose raíz para la entrega integrada.

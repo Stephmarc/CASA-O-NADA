@@ -40,7 +40,7 @@ def main():
     print('Esperando servicios y registro Eureka...',flush=True)
     for attempt in range(120):
         try:
-            checks=[call('/actuator/health',base='http://localhost:'+str(p))[0]==200 for p in [18080,18102,18103,18104,18105,18106]]
+            checks=[call('/actuator/health',base='http://localhost:'+str(p))[0]==200 for p in [18080,18102,18103,18104,18105,18106,18108]]
             if all(checks) and call('/api/v1/propiedades')[0]==200:
                 login('cliente1')
                 break
@@ -70,6 +70,17 @@ def main():
     s,_,_=call('/api/v1/propiedades/'+str(ajena),'DELETE',token=vend);check('Vendedor no elimina propiedad ajena (404)',s==404,str(s))
     s,_,_=call('/api/v1/propiedades/'+str(pid),'PUT',base,uno);check('Cliente no edita propiedades',s==403,str(s))
     s,_,_=call('/api/v1/propiedades/'+str(pid),'PUT',base,admin);check('Admin edita cualquier propiedad',s==200,str(s))
+    lima=datetime.timezone(datetime.timedelta(hours=-5));hoy=datetime.datetime.now(lima).date()
+    visita={'fecha':str(hoy+datetime.timedelta(days=2)),'detalles':[{'idPropiedad':pid,'hora':'10:00'}]}
+    s,v,_=call('/api/v1/visitas','POST',visita,uno);check('Cliente agenda una visita',s==201 and v['estado']=='PROGRAMADA',str(s));vid=v['id']
+    s,_,_=call('/api/v1/visitas','POST',visita,uno);check('Una sola visita programada por dia',s==400,str(s))
+    s,_,_=call('/api/v1/visitas','POST',{'fecha':str(hoy),'detalles':[{'idPropiedad':pid,'hora':'10:00'}]},dos);check('Visita con un dia de anticipacion',s==400,str(s))
+    s,_,_=call('/api/v1/visitas','POST',{'fecha':str(hoy+datetime.timedelta(days=3)),'detalles':[{'idPropiedad':pid,'hora':'10:00'},{'idPropiedad':ajena,'hora':'10:30'}]},dos);check('Una hora entre propiedades de la visita',s==400,str(s))
+    s,_,_=call('/api/v1/visitas/'+str(vid),token=dos);check('Visita ajena devuelve 404',s==404,str(s))
+    s,agenda,_=call('/api/v1/visitas/agenda',token=vend);check('Vendedor ve la visita en su agenda',s==200 and vid in [a['visitaId'] for a in agenda],str(s))
+    s,_,_=call('/api/v1/visitas/agenda',token=uno);check('Cliente no ve la agenda del vendedor',s==403,str(s))
+    s,_,_=call('/api/v1/visitas','POST',visita,vend);check('Vendedor no agenda visitas',s==403,str(s))
+    s,v,_=call('/api/v1/visitas/'+str(vid)+'/cancelar','PATCH',token=uno);check('Cliente cancela su visita',s==200 and v['estado']=='CANCELADA',str(s))
     s,r,h=reservar(pid,uno,trace=trace);check('Reserva creada por Gateway',s==201,str(s));rid=r['id']
     check('Trace-ID conservado',h.get('X-Trace-ID',h.get('x-trace-id'))==trace,str(h))
     esperar(rid,uno,'PAGADA');check('Kafka procesa pago aprobado',True,'reserva='+str(rid))

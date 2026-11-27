@@ -26,6 +26,10 @@ scrape_configs:
     metrics_path: /actuator/prometheus
     static_configs:
       - targets: ["reserva:8080"]
+  - job_name: visita
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["visita:8080"]
   - job_name: pago
     metrics_path: /actuator/prometheus
     static_configs:
