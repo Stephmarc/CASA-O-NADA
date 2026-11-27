@@ -1,81 +1,134 @@
-@if (resultado(); as r) {
-  <!-- Reserva creada -->
-  <section class="panel confirmacion">
-    <span class="icono-circulo grande">
-      <svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" /><path d="M22 4L12 14l-3-3" /></svg>
-    </span>
-    <h1>¡Reserva registrada!</h1>
-    <p>Tu reserva <strong>#{{ r.id }}</strong> fue creada y el pago se está procesando.</p>
-    <p>En unos segundos verás el resultado en "Mis reservas".</p>
-    <a class="button" routerLink="/mis-pedidos">Ver mis reservas</a>
-  </section>
-} @else {
-  <a routerLink="/" class="volver">← Volver a propiedades</a>
-  <h1>Reservar propiedad</h1>
+@switch (paso()) {
+  @case ('procesando') {
+    <section class="panel confirmacion">
+      <span class="icono-circulo grande cargando"></span>
+      <h1>Procesando tu pago…</h1>
+      <p>Reserva <strong>#{{ reservaId() }}</strong>. Estamos confirmando el pago, no cierres esta página.</p>
+    </section>
+  }
 
-  @if (cargando()) {
-    <p>Cargando…</p>
-  } @else if (elegida(); as p) {
-    <!-- Propiedad elegida: resumen y pago -->
-    <div class="detalle-grid">
-      <div class="panel resumen">
-        <div class="resumen-foto"><app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" /></div>
-        <div>
-          <span class="etiqueta">{{ p.tipoPropiedad?.nombre }}</span>
-          <h2>{{ p.nombre }}</h2>
-          <p class="ubicacion">{{ p.direccion }}, {{ p.ciudad }}</p>
-          <div class="datos">
-            <span>{{ p.areaM2 }} m²</span>
-            <span>{{ p.dormitorios }} dorm.</span>
-          </div>
-          <button type="button" class="enlace" (click)="elegir(null)">Cambiar propiedad</button>
-        </div>
-      </div>
+  @case ('aprobado') {
+    <section class="panel confirmacion">
+      <span class="icono-circulo grande">
+        <svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" /><path d="M22 4L12 14l-3-3" /></svg>
+      </span>
+      <h1>¡Pago aprobado!</h1>
+      <p>Tu reserva <strong>#{{ reservaId() }}</strong> está confirmada.</p>
+      <p>Pagaste <strong>S/ {{ pago()?.monto }}</strong> con {{ pago()?.medio }}.</p>
+      <a class="button" routerLink="/mis-pedidos">Ver mis reservas</a>
+    </section>
+  }
 
-      <aside class="reserva-box">
-        <h2>Método de pago</h2>
-        @for (m of metodos; track m.valor) {
-          <label class="opcion-pago" [class.activa]="metodoPago === m.valor">
-            <input type="radio" name="metodo" [value]="m.valor" [(ngModel)]="metodoPago" />
-            <span>
-              <strong>{{ m.nombre }}</strong>
-              <small>{{ m.detalle }}</small>
-            </span>
-          </label>
-        }
+  @case ('rechazado') {
+    <section class="panel confirmacion">
+      <span class="icono-circulo grande rechazo">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M15 9l-6 6M9 9l6 6" /></svg>
+      </span>
+      <h1>Pago rechazado</h1>
+      <p><strong>{{ pago()?.motivoRechazo ?? 'El pago no fue aprobado' }}</strong> · {{ pago()?.medio }}</p>
+      <p>No se te cobró nada y la propiedad sigue disponible. Puedes intentar con otro medio de pago.</p>
+      <button type="button" (click)="reintentar()">Intentar de nuevo</button>
+    </section>
+  }
 
-        <div class="total">
-          <span>Total a pagar</span>
-          <strong>S/ {{ p.precio }}</strong>
-        </div>
+  @default {
+    <a routerLink="/" class="volver">← Volver a propiedades</a>
+    <h1>Reservar propiedad</h1>
 
-        @if (error()) {
-          <p class="error">{{ error() }}</p>
-        }
-        <button type="button" [disabled]="enviando()" (click)="confirmar()">
-          {{ enviando() ? 'Procesando…' : 'Confirmar y pagar' }}
-        </button>
-      </aside>
-    </div>
-  } @else {
-    <!-- Ninguna elegida: se muestra el catálogo disponible -->
-    <p>Elige la propiedad que quieres reservar.</p>
-    <div class="property-grid">
-      @for (p of disponibles(); track p.id) {
-        <article class="property-card">
-          <div class="card-foto"><app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" /></div>
-          <div class="card-cuerpo">
-            <div class="precio">S/ {{ p.precio }} <small>de reserva</small></div>
-            <h3>{{ p.nombre }}</h3>
+    @if (cargando()) {
+      <p>Cargando…</p>
+    } @else if (elegida(); as p) {
+      <div class="detalle-grid">
+        <!-- Resumen de la propiedad -->
+        <div class="panel resumen">
+          <div class="resumen-foto"><app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" /></div>
+          <div>
+            <span class="etiqueta">{{ p.tipoPropiedad?.nombre }}</span>
+            <h2>{{ p.nombre }}</h2>
             <p class="ubicacion">{{ p.direccion }}, {{ p.ciudad }}</p>
-            <div class="acciones">
-              <button type="button" (click)="elegir(p)">Elegir</button>
+            <div class="datos">
+              <span>{{ p.areaM2 }} m²</span>
+              <span>{{ p.dormitorios }} dorm.</span>
             </div>
+            <button type="button" class="enlace" (click)="elegir(null)">Cambiar propiedad</button>
           </div>
-        </article>
-      } @empty {
-        <p>No hay propiedades disponibles en este momento.</p>
-      }
-    </div>
+        </div>
+
+        <!-- Pago -->
+        <aside class="reserva-box">
+          <h2>Pago</h2>
+          <div class="pestanas">
+            <button type="button" class="chip" [class.activo]="metodo === 'TARJETA'" (click)="metodo = 'TARJETA'">Tarjeta</button>
+            <button type="button" class="chip" [class.activo]="metodo === 'YAPE'" (click)="metodo = 'YAPE'">Yape</button>
+          </div>
+
+          <form (ngSubmit)="confirmar()" class="form-pago">
+            @if (metodo === 'TARJETA') {
+              <label>
+                Número de tarjeta
+                <input name="numero" [(ngModel)]="tarjeta.numero" inputmode="numeric" maxlength="23" placeholder="4111 1111 1111 1111" required />
+              </label>
+              <label>
+                Titular
+                <input name="titular" [(ngModel)]="tarjeta.titular" placeholder="Como figura en la tarjeta" required />
+              </label>
+              <div class="dos-columnas">
+                <label>
+                  Vencimiento
+                  <input name="vencimiento" [(ngModel)]="tarjeta.vencimiento" maxlength="5" placeholder="MM/AA" required />
+                </label>
+                <label>
+                  CVV
+                  <input name="cvv" [(ngModel)]="tarjeta.cvv" inputmode="numeric" maxlength="4" placeholder="123" required />
+                </label>
+              </div>
+            } @else {
+              <label>
+                Celular de Yape
+                <input name="celular" [(ngModel)]="yape.celular" inputmode="numeric" maxlength="9" placeholder="987654321" required />
+              </label>
+              <label>
+                Código de aprobación
+                <input name="codigo" [(ngModel)]="yape.codigo" inputmode="numeric" maxlength="6" placeholder="6 dígitos de tu app Yape" required />
+              </label>
+            }
+
+            <div class="total">
+              <span>Total a pagar</span>
+              <strong>S/ {{ p.precio }}</strong>
+            </div>
+
+            @if (error()) {
+              <p class="error">{{ error() }}</p>
+            }
+            <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Validando…' : 'Pagar S/ ' + p.precio }}</button>
+          </form>
+
+          <p class="modo-prueba">
+            <strong>Modo de prueba.</strong> Tarjeta aprobada: 4111 1111 1111 1111 · Fondos insuficientes: 4000 0000 0000 0002 ·
+            cualquier vencimiento futuro y CVV de 3 dígitos. Yape: cualquier celular y código; 000000 se rechaza.
+          </p>
+        </aside>
+      </div>
+    } @else {
+      <p>Elige la propiedad que quieres reservar.</p>
+      <div class="property-grid">
+        @for (p of disponibles(); track p.id) {
+          <article class="property-card">
+            <div class="card-foto"><app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" /></div>
+            <div class="card-cuerpo">
+              <div class="precio">S/ {{ p.precio }} <small>de reserva</small></div>
+              <h3>{{ p.nombre }}</h3>
+              <p class="ubicacion">{{ p.direccion }}, {{ p.ciudad }}</p>
+              <div class="acciones">
+                <button type="button" (click)="elegir(p)">Elegir</button>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p>No hay propiedades disponibles en este momento.</p>
+        }
+      </div>
+    }
   }
 }

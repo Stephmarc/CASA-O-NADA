@@ -18,6 +18,8 @@ public class ReservaCreadaEvento {
     private String idCliente;
     private BigDecimal total;
     private String metodoPago;
+    // Token del medio de pago validado por pago-ms (nunca los datos de la tarjeta)
+    private String tokenPago;
     private String origen;
     private Long timestamp;
 }

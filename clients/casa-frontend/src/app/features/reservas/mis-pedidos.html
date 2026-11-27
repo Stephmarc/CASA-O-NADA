@@ -34,7 +34,12 @@
             <td>{{ pedido.reserva.detalles[0]?.nombrePropiedad ?? '—' }}</td>
             <td>{{ fechaLocal(pedido.reserva.fechaCreacion) | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td>{{ pedido.reserva.total ? 'S/ ' + pedido.reserva.total : '—' }}</td>
-            <td>{{ pedido.pago ? metodo(pedido.pago.metodoPago) : '—' }}</td>
+            <td>
+              {{ pedido.pago?.medio ?? '—' }}
+              @if (pedido.pago?.motivoRechazo) {
+                <small class="secundario-texto">{{ pedido.pago?.motivoRechazo }}</small>
+              }
+            </td>
             <td><span [class]="'pastilla ' + clase(pedido.reserva.estado)">{{ etiqueta(pedido.reserva.estado) }}</span></td>
           </tr>
         }

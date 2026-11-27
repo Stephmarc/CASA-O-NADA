@@ -637,3 +637,71 @@ tbody tr:hover {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* ===== Botón tipo pastilla (filtros de la portada y pestañas del pago) ===== */
+.chip {
+  padding: 8px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto);
+}
+.chip:hover {
+  background: var(--verde-claro);
+}
+.chip.activo {
+  border-color: var(--verde);
+  background: var(--verde);
+  color: #fff;
+}
+
+/* ===== Formulario de pago ===== */
+.pestanas {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.form-pago {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form-pago input {
+  width: 100%;
+}
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-pago button[type='submit'] {
+  width: 100%;
+  padding: 13px;
+}
+.modo-prueba {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--amarillo-claro);
+  color: var(--amarillo);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.icono-circulo.rechazo {
+  background: var(--rojo-claro);
+}
+.icono-circulo.rechazo svg {
+  stroke: var(--rojo);
+}
+/* Círculo que gira mientras se procesa el pago */
+.icono-circulo.cargando {
+  border: 5px solid var(--verde-claro);
+  border-top-color: var(--verde);
+  background: none;
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

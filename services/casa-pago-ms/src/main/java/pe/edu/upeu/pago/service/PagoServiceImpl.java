@@ -8,12 +8,14 @@ import org.springframework.transaction.annotation.Transactional;
 import pe.edu.upeu.pago.dto.PagoResponse;
 import pe.edu.upeu.pago.entity.EstadoPago;
 import pe.edu.upeu.pago.entity.Pago;
+import pe.edu.upeu.pago.entity.TokenPago;
 import pe.edu.upeu.pago.event.ReservaCreadaEvento;
 import pe.edu.upeu.pago.event.PagoValidadoEvento;
 import pe.edu.upeu.pago.exception.ResourceNotFoundException;
 import pe.edu.upeu.pago.mapper.PagoMapper;
 import pe.edu.upeu.pago.messaging.PagoEventosProducer;
 import pe.edu.upeu.pago.repository.PagoRepository;
+import pe.edu.upeu.pago.repository.TokenPagoRepository;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -29,6 +31,7 @@ public class PagoServiceImpl implements PagoService {
     private static final String PAGO_VALIDADO = "pago.validado";
 
     private final PagoRepository pagoRepository;
+    private final TokenPagoRepository tokenPagoRepository;
     private final PagoEventosProducer producer;
     private final PagoMapper pagoMapper;
 
@@ -36,7 +39,6 @@ public class PagoServiceImpl implements PagoService {
     private String nombreServicio;
 
     private static final String PAGO_FALLIDO = "pago.fallido";
-    private static final String METODO_RECHAZADO = "TARJETA_RECHAZADA";
 
     @Override
     @Transactional
@@ -47,7 +49,16 @@ public class PagoServiceImpl implements PagoService {
             return;
         }
 
-        boolean rechazado = METODO_RECHAZADO.equalsIgnoreCase(reserva.getMetodoPago());
+        // El token debe existir, ser del mismo cliente y no haberse usado antes
+        TokenPago token = Optional.ofNullable(reserva.getTokenPago())
+                .flatMap(tokenPagoRepository::findById)
+                .filter(t -> !t.isUsado() && t.getIdCliente().equals(reserva.getIdCliente()))
+                .orElse(null);
+        boolean rechazado = token == null || !token.isAprobado();
+        String motivo = token == null ? "Medio de pago no válido" : token.getMotivoRechazo();
+        if (token != null) {
+            token.setUsado(true);
+        }
         EstadoPago estadoResultante = rechazado ? EstadoPago.FALLIDO : EstadoPago.VALIDADO;
 
         Pago pago;
@@ -59,6 +70,8 @@ public class PagoServiceImpl implements PagoService {
                     .metodoPago(reserva.getMetodoPago())
                     .estado(estadoResultante)
                     .fechaPago(LocalDateTime.now())
+                    .medio(token == null ? reserva.getMetodoPago() : token.getMedio())
+                    .motivoRechazo(rechazado ? motivo : null)
                     .build());
         } catch (DataIntegrityViolationException ex) {
             log.warn("component=processor reservaId={} status=ignored motivo=\"pago ya procesado (condicion de carrera)\"",

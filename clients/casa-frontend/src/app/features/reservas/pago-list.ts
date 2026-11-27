@@ -9,16 +9,6 @@ import { Pago } from './pago.model';
   templateUrl: './pago-list.html',
 })
 export class PagoList implements OnInit {
-  protected metodo(valor: string): string {
-    const nombres: Record<string, string> = {
-      TARJETA: 'Tarjeta',
-      YAPE_PLIN: 'Yape o Plin',
-      TRANSFERENCIA: 'Transferencia',
-      TARJETA_RECHAZADA: 'Tarjeta sin fondos',
-    };
-    return nombres[valor] ?? valor;
-  }
-
   // El servidor envía la fecha en UTC sin la 'Z'; se agrega para que se muestre en hora de Perú
   protected fechaLocal(fecha: string): string {
     return fecha.endsWith('Z') ? fecha : fecha + 'Z';

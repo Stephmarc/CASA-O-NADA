@@ -19,6 +19,7 @@ public class ReservaCreadaEvento {
     private String idCliente;
     private BigDecimal total;
     private String metodoPago;
+    private String tokenPago;
     private String origen;
     private Long timestamp;
 }

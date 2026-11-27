@@ -21,4 +21,6 @@ public class PagoResponse {
     private String metodoPago;
     private String estado;
     private LocalDateTime fechaPago;
+    private String medio;
+    private String motivoRechazo;
 }

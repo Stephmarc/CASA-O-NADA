@@ -17,7 +17,7 @@
           <th>Pago</th>
           <th>Reserva</th>
           <th>Monto</th>
-          <th>Método</th>
+          <th>Medio</th>
           <th>Fecha</th>
           <th>Estado</th>
         </tr>
@@ -28,7 +28,12 @@
             <td>#{{ pago.id }}</td>
             <td>#{{ pago.reservaId }}</td>
             <td>S/ {{ pago.monto }}</td>
-            <td>{{ metodo(pago.metodoPago) }}</td>
+            <td>
+              {{ pago.medio ?? pago.metodoPago }}
+              @if (pago.motivoRechazo) {
+                <small class="secundario-texto">{{ pago.motivoRechazo }}</small>
+              }
+            </td>
             <td>{{ fechaLocal(pago.fechaPago) | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td>
               <span class="pastilla" [class.verde]="pago.estado === 'VALIDADO'" [class.roja]="pago.estado !== 'VALIDADO'">

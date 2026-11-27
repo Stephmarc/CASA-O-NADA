@@ -5,6 +5,7 @@ export interface DetalleReservaRequest {
 
 export interface ReservaRequest {
   metodoPago: string;
+  tokenPago: string; // lo entrega pago-ms al validar la tarjeta o el Yape
   detalles: DetalleReservaRequest[];
 }
 

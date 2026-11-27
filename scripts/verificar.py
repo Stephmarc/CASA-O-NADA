@@ -34,8 +34,15 @@ def esperar(rid,token,state):
 def crear_propiedad(admin,nombre):
     status,p,_=call('/api/v1/propiedades','POST',{'nombre':nombre,'descripcion':'Dato creado por prueba automatizada','precio':1000,'activo':True,'stock':1,'tipoPropiedadId':1,'direccion':'Av. Pruebas 123','ciudad':'Lima','areaM2':100,'dormitorios':3},admin)
     check('Crear propiedad '+nombre,status==201,str(status));return p['id']
+TARJETA_APROBADA='4111111111111111';TARJETA_SIN_FONDOS='4000000000000002'
+def tokenizar(token,numero):
+    tarjeta={'numero':numero,'titular':'CLIENTE PRUEBA','mesVencimiento':12,'anioVencimiento':datetime.date.today().year+2,'cvv':'123'}
+    return call('/api/v1/pagos/token/tarjeta','POST',tarjeta,token)
 def reservar(pid,token,method='TARJETA',trace=None):
-    return call('/api/v1/reservas','POST',{'metodoPago':method,'detalles':[{'idPropiedad':pid,'cantidad':1}]},token,headers={'X-Trace-ID':trace} if trace else None)
+    # Como en la pantalla: primero se valida la tarjeta (token) y luego se reserva con ese token
+    numero=TARJETA_SIN_FONDOS if method=='TARJETA_RECHAZADA' else TARJETA_APROBADA
+    s,t,_=tokenizar(token,numero)
+    return call('/api/v1/reservas','POST',{'metodoPago':'TARJETA','tokenPago':t['token'],'detalles':[{'idPropiedad':pid,'cantidad':1}]},token,headers={'X-Trace-ID':trace} if trace else None)
 def main():
     print('Esperando servicios y registro Eureka...',flush=True)
     for attempt in range(120):
@@ -90,9 +97,13 @@ def main():
     s,_,_=call('/api/v1/pagos/'+str(p['id']),token=dos);check('Pago ajeno por ID devuelve 404',s==404,str(s))
     s,rows,_=call('/api/v1/reservas',token=dos);check('Lista excluye reservas ajenas',s==200 and rid not in [x['id'] for x in rows])
     s,_,_=call('/api/v1/pagos',token=uno);check('Listado global de pagos solo administrador',s==403,str(s))
+    s,_,_=tokenizar(uno,'4111111111111112');check('Tarjeta mal escrita se rechaza al validar (Luhn)',s==400,str(s))
+    s,t,_=tokenizar(uno,TARJETA_APROBADA);check('Tarjeta valida devuelve token y medio enmascarado',s==201 and t['medio']=='Visa •••• 1111',str(t))
     pid2=crear_propiedad(vend,'Casa rechazada '+stamp)
     s,r,_=reservar(pid2,uno,'TARJETA_RECHAZADA');check('Reserva para pago rechazado',s==201,str(s))
-    esperar(r['id'],uno,'CANCELADA');s,p,_=call('/api/v1/propiedades/'+str(pid2));check('SAGA libera disponibilidad tras rechazo',s==200 and p['stock']==1,str(p.get('stock')))
+    esperar(r['id'],uno,'CANCELADA')
+    s,p,_=call('/api/v1/pagos/por-reserva/'+str(r['id']),token=uno);check('Rechazo guarda el motivo',p.get('motivoRechazo')=='Fondos insuficientes',str(p))
+    s,p,_=call('/api/v1/propiedades/'+str(pid2));check('SAGA libera disponibilidad tras rechazo',s==200 and p['stock']==1,str(p.get('stock')))
     pid3=crear_propiedad(vend,'Casa concurrente '+stamp)
     with concurrent.futures.ThreadPoolExecutor(2) as pool:rows=list(pool.map(lambda t:reservar(pid3,t),[uno,dos]))
     check('Dos usuarios no reservan la misma propiedad',sum(1 for s,r,_ in rows if s==201 and r['estado']=='PENDIENTE_PAGO')==1,str([(s,r.get('estado')) for s,r,_ in rows]))

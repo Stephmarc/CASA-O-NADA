@@ -96,21 +96,6 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.chip {
-  padding: 8px 16px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--texto);
-}
-.chip:hover {
-  background: var(--verde-claro);
-}
-.chip.activo {
-  border-color: var(--verde);
-  background: var(--verde);
-  color: #fff;
-}
 .selectores select {
   padding: 9px 12px;
   font-size: 0.88rem;

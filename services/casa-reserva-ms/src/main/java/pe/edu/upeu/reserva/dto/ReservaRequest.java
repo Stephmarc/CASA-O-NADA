@@ -16,6 +16,10 @@ public class ReservaRequest {
     @NotBlank
     private String metodoPago;
 
+    // Token que entregó pago-ms al validar la tarjeta o el Yape
+    @NotBlank
+    private String tokenPago;
+
     @jakarta.validation.constraints.Size(min=1, max=1)
     @NotEmpty
     @Valid

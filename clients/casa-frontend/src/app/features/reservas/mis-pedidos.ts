@@ -102,14 +102,4 @@ export class MisPedidos implements OnInit, OnDestroy {
         return 'roja';
     }
   }
-
-  protected metodo(valor: string): string {
-    const nombres: Record<string, string> = {
-      TARJETA: 'Tarjeta',
-      YAPE_PLIN: 'Yape o Plin',
-      TRANSFERENCIA: 'Transferencia',
-      TARJETA_RECHAZADA: 'Tarjeta sin fondos',
-    };
-    return nombres[valor] ?? valor;
-  }
 }

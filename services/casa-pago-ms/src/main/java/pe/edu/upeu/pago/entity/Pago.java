@@ -37,4 +37,11 @@ public class Pago {
 
     @Column(name = "fecha_pago", nullable = false)
     private LocalDateTime fechaPago;
+
+    // Medio enmascarado (ej. "Visa •••• 1111") y motivo si el cobro fue rechazado
+    @Column(length = 40)
+    private String medio;
+
+    @Column(name = "motivo_rechazo", length = 120)
+    private String motivoRechazo;
 }

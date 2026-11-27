@@ -84,6 +84,7 @@ public class ReservaServiceImpl implements ReservaService {
                     .idCliente(guardada.getIdCliente())
                     .total(guardada.getTotal())
                     .metodoPago(guardada.getMetodoPago())
+                    .tokenPago(request.getTokenPago())
                     .origen("casa-reserva-ms")
                     .timestamp(Instant.now().toEpochMilli())
                     .build());
