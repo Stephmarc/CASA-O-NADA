@@ -1,0 +1,65 @@
+<a routerLink="/" class="volver">← Volver a propiedades</a>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+
+@if (propiedad(); as p) {
+  <div class="detalle-grid">
+    <div>
+      <div class="detalle-foto">
+        <app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" />
+      </div>
+      <span class="etiqueta">{{ p.tipoPropiedad?.nombre }}</span>
+      <h1>{{ p.nombre }}</h1>
+      <p class="ubicacion">{{ p.direccion }}, {{ p.ciudad }}</p>
+
+      <div class="specs">
+        <div><strong>{{ p.areaM2 }} m²</strong><span>Área</span></div>
+        <div><strong>{{ p.dormitorios }}</strong><span>Dormitorios</span></div>
+        <div><strong>{{ p.tipoPropiedad?.nombre }}</strong><span>Tipo</span></div>
+        <div><strong>{{ p.ciudad }}</strong><span>Ciudad</span></div>
+      </div>
+
+      <h2>Descripción</h2>
+      <p>{{ p.descripcion || 'Sin descripción.' }}</p>
+    </div>
+
+    <aside class="reserva-box">
+      <span class="estado" [class.agotada]="p.stock !== 1">{{ p.stock === 1 ? 'Disponible' : 'Reservada' }}</span>
+      <div class="precio">S/ {{ p.precio }}</div>
+      <p>Importe de reserva. Separa la propiedad hoy y sigue tu reserva desde tu cuenta.</p>
+
+      @if (puedeReservar(p)) {
+        <a class="button" routerLink="/reservas/nueva" [queryParams]="{ propiedad: p.id }">Reservar ahora</a>
+        <a class="button boton-claro" routerLink="/visitas/nueva" [queryParams]="{ propiedad: p.id }">Agendar visita</a>
+      } @else if (p.stock !== 1) {
+        <button type="button" disabled>No disponible</button>
+      }
+
+      <ul>
+        <li>Confirmación del pago en segundos</li>
+        <li>Si el pago no se aprueba, la propiedad vuelve a estar disponible</li>
+        <li>Una sola reserva por propiedad</li>
+      </ul>
+    </aside>
+  </div>
+
+  @if (similares().length) {
+    <h2 class="similares-titulo">Propiedades similares</h2>
+    <div class="property-grid">
+      @for (s of similares(); track s.id) {
+        <article class="property-card">
+          <a class="card-foto" [routerLink]="['/propiedad', s.id]">
+            <app-foto-propiedad [tipo]="s.tipoPropiedad?.nombre ?? ''" />
+          </a>
+          <div class="card-cuerpo">
+            <div class="precio">S/ {{ s.precio }} <small>de reserva</small></div>
+            <h3><a [routerLink]="['/propiedad', s.id]">{{ s.nombre }}</a></h3>
+            <p class="ubicacion">{{ s.direccion }}, {{ s.ciudad }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  }
+}

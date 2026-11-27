@@ -1,0 +1,79 @@
+<a routerLink="/mis-propiedades" class="volver">← Volver a mis propiedades</a>
+
+<section class="panel formulario">
+  <h1>{{ id() ? 'Editar propiedad' : 'Nueva propiedad' }}</h1>
+  <p>Completa los datos tal como los verán los clientes.</p>
+
+  @if (cargando()) {
+    <p>Cargando…</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <label class="ancho-completo">
+      Nombre
+      <input type="text" formControlName="nombre" placeholder="Ej. Casa Los Olivos" />
+      @if (mensajeValidacion('nombre'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label class="ancho-completo">
+      Descripción
+      <textarea formControlName="descripcion" rows="3" placeholder="Lo que hace especial a esta propiedad"></textarea>
+      @if (mensajeValidacion('descripcion'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label>
+      Tipo
+      <select formControlName="tipoPropiedadId">
+        <option [ngValue]="0" disabled>Selecciona un tipo</option>
+        @for (t of tipos(); track t.id) {
+          <option [ngValue]="t.id">{{ t.nombre }}</option>
+        }
+      </select>
+      @if (mensajeValidacion('tipoPropiedadId'); as m) { <small class="error">Selecciona un tipo.</small> }
+    </label>
+
+    <label>
+      Importe de reserva (S/)
+      <input type="number" formControlName="precio" min="1" />
+      @if (mensajeValidacion('precio'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label>
+      Dirección
+      <input type="text" formControlName="direccion" />
+      @if (mensajeValidacion('direccion'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label>
+      Ciudad
+      <input type="text" formControlName="ciudad" />
+      @if (mensajeValidacion('ciudad'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label>
+      Área (m²)
+      <input type="number" formControlName="areaM2" min="1" />
+      @if (mensajeValidacion('areaM2'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label>
+      Dormitorios
+      <input type="number" formControlName="dormitorios" min="0" />
+      @if (mensajeValidacion('dormitorios'); as m) { <small class="error">{{ m }}</small> }
+    </label>
+
+    <label class="check ancho-completo">
+      <input type="checkbox" formControlName="activo" />
+      Publicada (visible para los clientes)
+    </label>
+
+    @if (error()) {
+      <p class="error ancho-completo">{{ error() }}</p>
+    }
+
+    <div class="botones ancho-completo">
+      <button type="submit" [disabled]="cargando()">Guardar propiedad</button>
+      <a class="button boton-claro" routerLink="/mis-propiedades">Cancelar</a>
+    </div>
+  </form>
+</section>

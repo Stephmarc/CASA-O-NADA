@@ -1,0 +1,60 @@
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ auth.nombreUsuario() }}</h1>
+    <p>Resumen de tu cuenta · {{ rol() }}</p>
+  </div>
+</div>
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+
+<section class="tarjetas">
+  @for (c of cifras(); track c.titulo) {
+    <article class="cifra">
+      <span>{{ c.titulo }}</span>
+      <strong>{{ c.valor }}</strong>
+    </article>
+  }
+</section>
+
+<section class="panel">
+  <h2>{{ tituloGrafico() }}</h2>
+  @for (b of barras(); track b.nombre) {
+    <div class="barra">
+      <span>{{ b.nombre }}</span>
+      <div class="barra-fondo"><div class="barra-valor" [style.width.%]="b.porcentaje"></div></div>
+      <b>{{ b.cantidad }}</b>
+    </div>
+  } @empty {
+    <p>Todavía no hay datos para mostrar.</p>
+  }
+</section>
+
+<section class="panel">
+  <h2>{{ tituloTabla() }}</h2>
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          @for (c of columnas(); track c) {
+            <th>{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track $index) {
+          <tr>
+            @for (celda of fila; track $index) {
+              <td>{{ celda }}</td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="columnas().length">Sin registros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

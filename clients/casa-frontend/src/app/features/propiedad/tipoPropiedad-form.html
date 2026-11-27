@@ -1,28 +1,34 @@
-<form [formGroup]="form" (ngSubmit)="guardar()">
+<section class="panel formulario">
+  <h1>{{ id() ? 'Editar tipo de propiedad' : 'Nuevo tipo de propiedad' }}</h1>
+
   @if (cargando()) {
-    <p>Cargando...</p>
+    <p>Cargando…</p>
   }
 
-  <label>
-    Nombre
-    <input type="text" formControlName="nombre" />
-  </label>
-  @if (mensajeValidacion('nombre'); as mensaje) {
-    <p class="error">{{ mensaje }}</p>
-  }
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <label class="ancho-completo">
+      Nombre
+      <input type="text" formControlName="nombre" placeholder="Ej. Casa" />
+      @if (mensajeValidacion('nombre'); as mensaje) {
+        <small class="error">{{ mensaje }}</small>
+      }
+    </label>
 
-  <label>
-    Descripcion
-    <textarea formControlName="descripcion"></textarea>
-  </label>
-  @if (mensajeValidacion('descripcion'); as mensaje) {
-    <p class="error">{{ mensaje }}</p>
-  }
+    <label class="ancho-completo">
+      Descripción
+      <textarea formControlName="descripcion" rows="3"></textarea>
+      @if (mensajeValidacion('descripcion'); as mensaje) {
+        <small class="error">{{ mensaje }}</small>
+      }
+    </label>
 
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
+    @if (error()) {
+      <p class="error ancho-completo">{{ error() }}</p>
+    }
 
-  <button type="submit" [disabled]="cargando()">Guardar</button>
-  <button type="button" (click)="cancelar()">Cancelar</button>
-</form>
+    <div class="botones ancho-completo">
+      <button type="submit" [disabled]="cargando()">Guardar</button>
+      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+</section>

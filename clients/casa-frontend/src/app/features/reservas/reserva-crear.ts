@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PropiedadService } from '../propiedad/propiedad-service';
@@ -7,11 +8,13 @@ import { FotoPropiedad } from '../propiedad/foto-propiedad';
 import { ReservaService } from './reserva-service';
 import { ReservaResponse } from './reserva.model';
 
-interface ItemSolicitud {
-  propiedad: Propiedad;
-  cantidad: number;
+interface MetodoPago {
+  valor: string;
+  nombre: string;
+  detalle: string;
 }
 
+// Reservar una propiedad: se elige (o llega elegida desde el detalle), se escoge el pago y se confirma
 @Component({
   selector: 'app-reserva-crear',
   imports: [RouterLink, FormsModule, FotoPropiedad],
@@ -20,26 +23,30 @@ interface ItemSolicitud {
 export class ReservaCrear implements OnInit {
   private readonly propiedadService = inject(PropiedadService);
   private readonly reservaService = inject(ReservaService);
-  private readonly ruta = inject(ActivatedRoute);
+  private readonly route = inject(ActivatedRoute);
 
-  protected readonly propiedades = signal<Propiedad[]>([]);
-  protected readonly solicitud = signal<ItemSolicitud[]>([]);
+  protected readonly disponibles = signal<Propiedad[]>([]);
+  protected readonly elegida = signal<Propiedad | null>(null);
   protected readonly cargando = signal(true);
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly resultado = signal<ReservaResponse | null>(null);
-  protected metodoPago = 'YAPE_PLIN';
 
-  protected readonly total = computed(() =>
-    this.solicitud().reduce((suma, item) => suma + item.propiedad.precio * item.cantidad, 0),
-  );
+  // El servicio de pago aprueba todos los métodos excepto TARJETA_RECHAZADA (sirve para probar la cancelación)
+  protected readonly metodos: MetodoPago[] = [
+    { valor: 'TARJETA', nombre: 'Tarjeta de crédito o débito', detalle: 'Visa, Mastercard' },
+    { valor: 'YAPE_PLIN', nombre: 'Yape o Plin', detalle: 'Pago desde tu celular' },
+    { valor: 'TRANSFERENCIA', nombre: 'Transferencia bancaria', detalle: 'BCP, Interbank, BBVA' },
+    { valor: 'TARJETA_RECHAZADA', nombre: 'Tarjeta sin fondos', detalle: 'Prueba de pago rechazado' },
+  ];
+  protected metodoPago = 'TARJETA';
 
   ngOnInit(): void {
     this.propiedadService.listar().subscribe({
       next: (data) => {
-        this.propiedades.set(data.filter((p) => p.activo));
-        const elegida = this.propiedades().find((p) => p.id === Number(this.ruta.snapshot.queryParamMap.get('propiedad')));
-        if (elegida) this.agregar(elegida, 1);
+        this.disponibles.set(data.filter((p) => p.activo && p.stock === 1));
+        const id = Number(this.route.snapshot.queryParamMap.get('propiedad'));
+        this.elegida.set(this.disponibles().find((p) => p.id === id) ?? null);
         this.cargando.set(false);
       },
       error: () => {
@@ -49,35 +56,30 @@ export class ReservaCrear implements OnInit {
     });
   }
 
-  agregar(propiedad: Propiedad, cantidad: number): void {
-    if (propiedad.stock !== 1) return;
-    this.solicitud.set([{ propiedad, cantidad: 1 }]);
-  }
-
-  quitar(idPropiedad: number): void {
-    this.solicitud.update((lista) => lista.filter((item) => item.propiedad.id !== idPropiedad));
+  elegir(propiedad: Propiedad | null): void {
+    this.error.set(null);
+    this.elegida.set(propiedad);
   }
 
   confirmar(): void {
-    if (this.solicitud().length === 0) return;
+    const propiedad = this.elegida();
+    if (!propiedad) return;
     this.enviando.set(true);
     this.error.set(null);
     this.reservaService
-      .crear({
-        metodoPago: this.metodoPago,
-        detalles: this.solicitud().map((item) => ({
-          idPropiedad: item.propiedad.id,
-          cantidad: item.cantidad,
-        })),
-      })
+      .crear({ metodoPago: this.metodoPago, detalles: [{ idPropiedad: propiedad.id, cantidad: 1 }] })
       .subscribe({
         next: (reserva) => {
           this.resultado.set(reserva);
-          this.solicitud.set([]);
+          window.scrollTo(0, 0);
           this.enviando.set(false);
         },
-        error: () => {
-          this.error.set('No se pudo crear la reserva.');
+        error: (err: HttpErrorResponse) => {
+          this.error.set(
+            err.status === 409
+              ? 'Otro cliente acaba de reservar esta propiedad. Elige otra.'
+              : 'No se pudo crear la reserva. Inténtalo de nuevo.',
+          );
           this.enviando.set(false);
         },
       });

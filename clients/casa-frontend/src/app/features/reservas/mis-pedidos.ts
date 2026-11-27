@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ReservaService } from './reserva-service';
 import { PagoService } from './pago-service';
@@ -7,7 +8,7 @@ import { PedidoConPago } from './pedido.model';
 
 @Component({
   selector: 'app-mis-pedidos',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './mis-pedidos.html',
 })
 export class MisPedidos implements OnInit, OnDestroy {
@@ -30,7 +31,9 @@ export class MisPedidos implements OnInit, OnDestroy {
 
   private cargar(): void {
     this.reservaService.listar().subscribe((reservas) => {
-      const propias = reservas.filter((o) => o.idCliente === this.auth.idCliente());
+      const propias = reservas
+        .filter((o) => o.idCliente === this.auth.idCliente())
+        .sort((a, b) => b.id - a.id);
       this.pedidos.set(propias.map((reserva) => ({ reserva, pago: null })));
       this.cargando.set(false);
       for (const pedido of this.pedidos()) {
@@ -77,9 +80,36 @@ export class MisPedidos implements OnInit, OnDestroy {
       case 'CANCELADA':
         return 'Pago rechazado';
       case 'CARRITO':
-        return 'Sin stock disponible';
+        return 'Sin cupo';
       default:
         return estado;
     }
+  }
+
+  // El servidor envía la fecha en UTC sin la 'Z'; se agrega para que se muestre en hora de Perú
+  protected fechaLocal(fecha: string): string {
+    return fecha.endsWith('Z') ? fecha : fecha + 'Z';
+  }
+
+  // Color de la etiqueta según el estado
+  protected clase(estado: string): string {
+    switch (estado) {
+      case 'PAGADA':
+        return 'verde';
+      case 'PENDIENTE_PAGO':
+        return 'amarilla';
+      default:
+        return 'roja';
+    }
+  }
+
+  protected metodo(valor: string): string {
+    const nombres: Record<string, string> = {
+      TARJETA: 'Tarjeta',
+      YAPE_PLIN: 'Yape o Plin',
+      TRANSFERENCIA: 'Transferencia',
+      TARJETA_RECHAZADA: 'Tarjeta sin fondos',
+    };
+    return nombres[valor] ?? valor;
   }
 }

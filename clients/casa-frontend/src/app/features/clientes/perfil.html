@@ -1,0 +1,50 @@
+<section class="panel formulario">
+  <h1>Mi perfil</h1>
+  <p>Tus datos de contacto para coordinar la entrega de la propiedad.</p>
+
+  @if (mensaje()) {
+    <p class="aviso" role="status">{{ mensaje() }}</p>
+  }
+
+  <form (ngSubmit)="guardar()">
+    <label>
+      Tipo de documento
+      <select name="tipo" [(ngModel)]="form.tipoDocumento">
+        <option>DNI</option>
+        <option>RUC</option>
+      </select>
+    </label>
+
+    <label>
+      Número de documento
+      <span class="con-boton">
+        <input name="numero" [(ngModel)]="form.documento" required />
+        <button type="button" class="secundario" (click)="consultar()">Buscar</button>
+      </span>
+    </label>
+
+    <label class="ancho-completo">
+      Nombre o razón social
+      <input name="nombre" [(ngModel)]="form.nombre" required />
+    </label>
+
+    <label>
+      Correo
+      <input name="correo" type="email" [(ngModel)]="form.correo" required />
+    </label>
+
+    <label>
+      Teléfono
+      <input name="telefono" [(ngModel)]="form.telefono" />
+    </label>
+
+    <label class="ancho-completo">
+      Dirección
+      <input name="direccion" [(ngModel)]="form.direccion" />
+    </label>
+
+    <div class="botones ancho-completo">
+      <button type="submit">Guardar perfil</button>
+    </div>
+  </form>
+</section>

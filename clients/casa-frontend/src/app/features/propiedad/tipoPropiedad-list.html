@@ -1,37 +1,45 @@
+<div class="encabezado">
+  <div>
+    <h1>Tipos de propiedad</h1>
+    <p>Categorías con las que se clasifican las propiedades.</p>
+  </div>
+  <a class="button" routerLink="/tipos-propiedad/nueva">+ Nuevo tipo</a>
+</div>
+
+@if (errorAccion()) {
+  <p class="error">{{ errorAccion() }}</p>
+}
+
 @if (cargando()) {
-  <p>Cargando tipos-propiedad...</p>
+  <p>Cargando tipos de propiedad…</p>
 } @else if (error()) {
-  <p>{{ error() }}</p>
+  <p class="error">{{ error() }}</p>
 } @else {
-  <a routerLink="/tipos-propiedad/nueva">Nueva categoría</a>
-
-  @if (errorAccion()) {
-    <p class="error">{{ errorAccion() }}</p>
-  }
-
-  <table>
-    <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Descripcion</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (tipoPropiedad of tiposPropiedad(); track tipoPropiedad.id) {
+  <div class="tabla">
+    <table>
+      <thead>
         <tr>
-          <td>{{ tipoPropiedad.nombre }}</td>
-          <td>{{ tipoPropiedad.descripcion }}</td>
-          <td>
-            <a [routerLink]="['/tipos-propiedad', tipoPropiedad.id, 'editar']">Editar</a>
-            <button (click)="eliminar(tipoPropiedad.id!)">Eliminar</button>
-          </td>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th></th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="3">No hay tipos-propiedad registradas.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (tipoPropiedad of tiposPropiedad(); track tipoPropiedad.id) {
+          <tr>
+            <td><strong>{{ tipoPropiedad.nombre }}</strong></td>
+            <td>{{ tipoPropiedad.descripcion }}</td>
+            <td class="celda-acciones">
+              <a class="enlace" [routerLink]="['/tipos-propiedad', tipoPropiedad.id, 'editar']">Editar</a>
+              <button class="enlace peligro-texto" (click)="eliminar(tipoPropiedad.id!)">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">No hay tipos de propiedad registrados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }

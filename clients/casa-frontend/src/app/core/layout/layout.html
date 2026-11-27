@@ -18,11 +18,16 @@
         <a routerLink="/panel" routerLinkActive="active">Panel</a>
       }
       @if (auth.tieneRol('CLIENTE')) {
-        <a routerLink="/mi-perfil" routerLinkActive="active">Mi perfil</a>
-        <a routerLink="/reservas/nueva" routerLinkActive="active">Reservar</a>
+        <a routerLink="/mis-visitas" routerLinkActive="active">Mis visitas</a>
         <a routerLink="/mis-pedidos" routerLinkActive="active">Mis reservas</a>
+        <a routerLink="/mi-perfil" routerLinkActive="active">Mi perfil</a>
+      }
+      @if (auth.tieneRol('VENDEDOR')) {
+        <a routerLink="/mis-propiedades" routerLinkActive="active">Mis propiedades</a>
+        <a routerLink="/agenda" routerLinkActive="active">Agenda de visitas</a>
       }
       @if (auth.tieneRol('ADMIN')) {
+        <a routerLink="/mis-propiedades" routerLinkActive="active">Gestionar propiedades</a>
         <a routerLink="/tipos-propiedad" routerLinkActive="active">Tipos</a>
         <a routerLink="/pagos" routerLinkActive="active">Pagos</a>
       }

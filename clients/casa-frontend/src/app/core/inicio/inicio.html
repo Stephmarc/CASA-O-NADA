@@ -1,2 +1,148 @@
-<h2>CASA O NADA</h2>
-<p>Usa el menú de la izquierda para navegar entre las pantallas disponibles.</p>
+<!-- Portada con buscador -->
+<section class="hero">
+  <div class="hero-in">
+    <h1>Encuentra la casa que buscas</h1>
+    <p>Casas, departamentos y terrenos en las principales ciudades del Perú. Sepáralos en línea con un pago de reserva.</p>
+
+    <div class="buscador">
+      <input [(ngModel)]="busqueda" placeholder="Busca por nombre, dirección o ciudad" aria-label="Buscar" />
+      <select [(ngModel)]="ciudad" aria-label="Ciudad">
+        <option value="">Todas las ciudades</option>
+        @for (c of ciudades(); track c.nombre) {
+          <option [value]="c.nombre">{{ c.nombre }}</option>
+        }
+      </select>
+      <span class="buscador-cifra">
+        {{ filtradas().length }} {{ filtradas().length === 1 ? 'resultado' : 'resultados' }}
+      </span>
+    </div>
+
+    <ul class="ventajas">
+      <li><svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" /><path d="M22 4L12 14l-3-3" /></svg>Reserva en línea</li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>Pago con confirmación inmediata</li>
+      <li><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" /></svg>Fichas con área y dormitorios</li>
+    </ul>
+  </div>
+</section>
+
+<div class="resultados">
+  <!-- Filtros -->
+  <div class="filtros">
+    <div class="chips">
+      <button class="chip" [class.activo]="tipo === ''" (click)="tipo = ''">Todos</button>
+      @for (t of tipos(); track t.id) {
+        <button class="chip" [class.activo]="tipo === t.nombre" (click)="tipo = t.nombre">{{ t.nombre }}</button>
+      }
+    </div>
+    <div class="selectores">
+      <select [(ngModel)]="precioMax" aria-label="Precio máximo">
+        <option [ngValue]="0">Cualquier precio</option>
+        <option [ngValue]="1000">Hasta S/ 1 000</option>
+        <option [ngValue]="1500">Hasta S/ 1 500</option>
+        <option [ngValue]="2000">Hasta S/ 2 000</option>
+      </select>
+      <select [(ngModel)]="dormitoriosMin" aria-label="Dormitorios">
+        <option [ngValue]="0">Dormitorios</option>
+        <option [ngValue]="2">2 o más</option>
+        <option [ngValue]="3">3 o más</option>
+        <option [ngValue]="4">4 o más</option>
+      </select>
+      <select [(ngModel)]="orden" aria-label="Ordenar">
+        <option value="">Ordenar por</option>
+        <option value="menor">Precio: menor a mayor</option>
+        <option value="mayor">Precio: mayor a menor</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Listado -->
+  <div class="resultados-titulo">
+    <h2>Propiedades</h2>
+  </div>
+
+  @if (cargando()) {
+    <p>Cargando propiedades…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else {
+    <div class="property-grid">
+      @for (p of filtradas(); track p.id) {
+        <article class="property-card">
+          <a class="card-foto" [routerLink]="['/propiedad', p.id]">
+            <app-foto-propiedad [tipo]="p.tipoPropiedad?.nombre ?? ''" />
+            <span class="estado" [class.agotada]="p.stock !== 1">{{ p.stock === 1 ? 'Disponible' : 'Reservada' }}</span>
+          </a>
+          <div class="card-cuerpo">
+            <div class="precio">S/ {{ p.precio }} <small>de reserva</small></div>
+            <h3><a [routerLink]="['/propiedad', p.id]">{{ p.nombre }}</a></h3>
+            <p class="ubicacion">{{ p.direccion }}, {{ p.ciudad }}</p>
+            <div class="datos">
+              <span>{{ p.tipoPropiedad?.nombre }}</span>
+              <span>{{ p.areaM2 }} m²</span>
+              @if (p.dormitorios > 0) {
+                <span>{{ p.dormitorios }} dorm.</span>
+              }
+            </div>
+            <div class="acciones">
+              @if (puedeReservar(p)) {
+                <a class="button" routerLink="/reservas/nueva" [queryParams]="{ propiedad: p.id }">Reservar</a>
+              } @else {
+                <a class="button boton-claro" [routerLink]="['/propiedad', p.id]">Ver detalle</a>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="sin-resultados">
+          <p>No encontramos propiedades con esos filtros.</p>
+          <button class="secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Ciudades -->
+  @if (ciudades().length) {
+    <section class="ciudades">
+      <h2>Explora por ciudad</h2>
+      <div class="ciudades-grid">
+        @for (c of ciudades(); track c.nombre) {
+          <a class="ciudad" routerLink="/" [queryParams]="{ ciudad: c.nombre }" [style.background-image]="c.foto">
+            <strong>{{ c.nombre }}</strong>
+            <span>{{ c.cantidad }} {{ c.cantidad === 1 ? 'propiedad' : 'propiedades' }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Ventajas -->
+  <section class="beneficios">
+    <div>
+      <span class="icono-circulo"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg></span>
+      <h3>Reserva sin salir de casa</h3>
+      <p>Separa tu propiedad en línea y recibe la confirmación del pago al instante.</p>
+    </div>
+    <div>
+      <span class="icono-circulo"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" /></svg></span>
+      <h3>Información completa</h3>
+      <p>Cada propiedad muestra su dirección, área, dormitorios y el importe de reserva.</p>
+    </div>
+    <div>
+      <span class="icono-circulo"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg></span>
+      <h3>Tu reserva protegida</h3>
+      <p>Si el pago no se aprueba, la propiedad vuelve a quedar disponible.</p>
+    </div>
+  </section>
+
+  <!-- Llamado para vendedores (solo sin sesión) -->
+  @if (!auth.autenticado()) {
+    <section class="llamado">
+      <div>
+        <h2>¿Tienes una propiedad para ofrecer?</h2>
+        <p>Publícala en CASA O NADA y llega a más clientes.</p>
+      </div>
+      <button type="button" (click)="auth.iniciarLogin()">Publicar mi propiedad</button>
+    </section>
+  }
+</div>

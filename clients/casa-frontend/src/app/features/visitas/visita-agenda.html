@@ -1,0 +1,41 @@
+<div class="encabezado">
+  <div>
+    <h1>Agenda de visitas</h1>
+    <p>Clientes que van a visitar tus propiedades.</p>
+  </div>
+</div>
+
+@if (cargando()) {
+  <p>Cargando tu agenda…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Propiedad</th>
+          <th>Dirección</th>
+          <th>Visita</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of agenda(); track a.visitaId + '-' + a.idPropiedad) {
+          <tr>
+            <td>{{ a.fecha + 'T00:00' | date: 'EEE dd/MM/yyyy' }}</td>
+            <td><strong>{{ a.hora.slice(0, 5) }}</strong></td>
+            <td><a class="enlace" [routerLink]="['/propiedad', a.idPropiedad]">{{ a.nombrePropiedad }}</a></td>
+            <td>{{ a.direccion }}</td>
+            <td>#{{ a.visitaId }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No hay visitas programadas a tus propiedades.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

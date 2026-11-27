@@ -36,7 +36,7 @@ export class TipoPropiedadForm {
           this.cargando.set(false);
         },
         error: () => {
-          this.error.set('No se pudo cargar la categoría.');
+          this.error.set('No se pudo cargar el tipo de propiedad.');
           this.cargando.set(false);
         },
       });
@@ -60,7 +60,7 @@ export class TipoPropiedadForm {
         this.error.set(
           err.status === 403
             ? 'No tienes permiso para esta acción.'
-            : 'No se pudo guardar la categoría.',
+            : 'No se pudo guardar el tipo de propiedad.',
         );
       },
     });

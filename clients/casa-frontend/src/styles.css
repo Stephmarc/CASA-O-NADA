@@ -1,5 +1,7 @@
-/* ===== Tema =====
-   Los colores y medidas están aquí; para cambiar el aspecto basta editar estas variables. */
+/* Estilos comunes a todas las pantallas.
+   Lo que es solo de la portada está en core/inicio/inicio.css y lo del menú en core/layout/layout.css. */
+
+/* ===== Tema: para cambiar el aspecto basta editar estas variables ===== */
 :root {
   --verde: #1f6b5a;
   --verde-oscuro: #12372f;
@@ -9,6 +11,9 @@
   --texto: #1c2b28;
   --texto-suave: #5f6f6b;
   --rojo: #b3392f;
+  --rojo-claro: #f8e5e3;
+  --amarillo: #9a6a00;
+  --amarillo-claro: #fbf0d6;
   --radio: 14px;
   --sombra: 0 1px 2px rgba(18, 55, 47, 0.06), 0 6px 18px rgba(18, 55, 47, 0.07);
 
@@ -27,14 +32,14 @@ h1,
 h2,
 h3 {
   margin: 0 0 8px;
-  letter-spacing: -0.02em;
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 h1 {
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
 }
 h2 {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
 }
 h3 {
   font-size: 1.05rem;
@@ -48,8 +53,17 @@ a {
   color: var(--verde);
 }
 
+/* Las pantallas internas se centran con un ancho máximo; la portada (app-inicio) usa todo el ancho.
+   Va aquí porque esas pantallas las inserta el router y no reciben los estilos de layout.css. */
+.content > :not(app-inicio):not(router-outlet) {
+  display: block;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 5%;
+}
+
 /* ===== Botones =====
-   button / .button = principal (verde). .secundario = borde verde. .peligro = rojo. */
+   button / .button = principal. .secundario = borde verde. .boton-claro = gris claro. .enlace = texto. */
 button,
 .button {
   display: inline-block;
@@ -77,30 +91,52 @@ button.secundario {
 button.secundario:hover {
   background: var(--verde-claro);
 }
-button.peligro {
+.button.boton-claro {
+  border-color: var(--borde);
   background: #fff;
-  color: var(--rojo);
-  border-color: var(--rojo);
+  color: var(--texto);
 }
-button.peligro:hover {
-  background: var(--rojo);
-  color: #fff;
+.button.boton-claro:hover {
+  background: var(--fondo);
 }
 button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+.enlace,
+button.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--verde);
+  font-weight: 600;
+  text-decoration: none;
+}
+button.enlace:hover {
+  background: none;
+  text-decoration: underline;
+}
+.peligro-texto,
+button.peligro-texto {
+  color: var(--rojo);
+}
+.volver {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* ===== Formularios ===== */
 input,
 select,
 textarea {
-  font: inherit;
+  max-width: 100%;
   padding: 11px 13px;
   border: 1px solid #cfd8d2;
   border-radius: 10px;
   background: #fff;
-  max-width: 100%;
+  font: inherit;
 }
 input:focus,
 select:focus,
@@ -112,113 +148,143 @@ label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin: 12px 0;
   font-size: 0.88rem;
   font-weight: 600;
 }
-input[type='checkbox'] {
-  align-self: start;
+.formulario {
+  max-width: 760px;
 }
-form {
-  max-width: 680px;
+.formulario form {
   display: grid;
-  gap: 4px 20px;
   grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  margin-top: 18px;
 }
-form button {
-  align-self: end;
+.ancho-completo {
+  grid-column: 1 / -1;
 }
-
-/* ===== Contenedores y tablas ===== */
-.panel {
-  margin-top: 30px;
-  padding: 24px;
-  background: #fff;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
 }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
+.botones {
+  display: flex;
+  gap: 10px;
 }
-th {
-  background: var(--verde-claro);
-  color: var(--verde-oscuro);
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.con-boton {
+  display: flex;
+  gap: 8px;
 }
-td,
-th {
-  padding: 12px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--borde);
+.con-boton input {
+  flex: 1;
 }
 .error,
 [role='alert'] {
   color: var(--rojo);
 }
+small.error {
+  font-weight: 500;
+}
+.aviso {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+}
 
-/* ===== Portada: banner con buscador ===== */
-.hero {
-  padding: 64px 5% 90px;
-  background:
-    linear-gradient(180deg, rgba(18, 55, 47, 0.82), rgba(18, 55, 47, 0.68)),
-    url('/images/casa-referencia.jpg') center / cover;
-  color: #fff;
-}
-.hero-in {
-  max-width: 1180px;
-  margin: 0 auto;
-}
-.hero h1 {
-  color: #fff;
-  max-width: 620px;
-}
-.hero p {
-  color: #dbe9e3;
-  max-width: 560px;
-  font-size: 1.05rem;
-}
-.buscador {
+/* ===== Encabezado de pantalla, paneles y tablas ===== */
+.encabezado {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: space-between;
   align-items: center;
-  margin-top: 26px;
-  padding: 12px;
-  max-width: 780px;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.panel {
+  margin-top: 24px;
+  padding: 26px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
   background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--sombra);
 }
-.buscador input {
-  flex: 1 1 260px;
-  border: 0;
+.panel.vacio,
+.panel.confirmacion {
+  max-width: 560px;
+  margin: 30px auto;
+  text-align: center;
 }
-.buscador select {
-  flex: 0 1 200px;
+.tabla {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
 }
-.buscador-cifra {
-  padding: 0 10px;
-  font-size: 0.85rem;
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+td,
+th {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: #fafbf9;
+}
+.celda-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+.celda-acciones > * + * {
+  margin-left: 16px;
+}
+.secundario-texto {
+  display: block;
   color: var(--texto-suave);
 }
 
-/* ===== Resultados ===== */
-.resultados {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 5% 20px;
+/* Etiquetas de estado en tablas */
+.pastilla {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
-.resultados-titulo {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 36px 0 16px;
+.pastilla.verde {
+  background: var(--verde-claro);
+  color: var(--verde);
 }
+.pastilla.roja {
+  background: var(--rojo-claro);
+  color: var(--rojo);
+}
+.pastilla.amarilla {
+  background: var(--amarillo-claro);
+  color: var(--amarillo);
+}
+.pastilla.gris {
+  background: #eceeec;
+  color: var(--texto-suave);
+}
+
+/* ===== Tarjetas de propiedades (portada, detalle y reserva) ===== */
 .property-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -228,9 +294,9 @@ th {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #fff;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
+  background: #fff;
   box-shadow: var(--sombra);
   transition: transform 0.15s, box-shadow 0.15s;
 }
@@ -238,8 +304,16 @@ th {
   transform: translateY(-3px);
   box-shadow: 0 2px 4px rgba(18, 55, 47, 0.08), 0 14px 30px rgba(18, 55, 47, 0.12);
 }
+.property-card a {
+  color: inherit;
+  text-decoration: none;
+}
+.property-card h3 a:hover {
+  color: var(--verde);
+}
 .card-foto {
   position: relative;
+  display: block;
 }
 .card-foto .estado {
   position: absolute;
@@ -252,18 +326,18 @@ th {
   flex-direction: column;
   padding: 16px 18px 18px;
 }
-.precio {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--verde-oscuro);
-}
-.precio small {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--texto-suave);
-}
 .card-cuerpo h3 {
   margin: 4px 0 2px;
+}
+.precio {
+  color: var(--verde-oscuro);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.precio small {
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 .ubicacion {
   margin: 0 0 10px;
@@ -271,100 +345,222 @@ th {
 }
 .datos {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
-  flex-wrap: wrap;
 }
 .datos span {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--fondo);
-  font-size: 0.78rem;
   color: var(--texto-suave);
+  font-size: 0.78rem;
 }
 .acciones {
   display: flex;
   gap: 8px;
   margin-top: auto;
 }
-.acciones .button {
+.acciones .button,
+.acciones button {
   flex: 1;
 }
-
-/* Etiqueta de estado (Disponible / Reservada) */
 .estado {
   display: inline-block;
   padding: 4px 12px;
   border-radius: 999px;
   background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
   color: var(--verde);
   font-size: 0.75rem;
   font-weight: 700;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 .estado.agotada {
   color: var(--rojo);
 }
+.etiqueta {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
 
-/* ===== Cómo funciona ===== */
-.pasos {
-  margin-top: 50px;
-}
-.pasos-lista {
+/* ===== Detalle de propiedad y reserva ===== */
+.detalle-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr 340px;
+  align-items: start;
+  gap: 36px;
 }
-.pasos-lista > div {
-  padding: 22px;
+.detalle-foto {
+  overflow: hidden;
+  margin-bottom: 20px;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+.specs div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
   background: #fff;
+}
+.specs strong {
+  color: var(--verde-oscuro);
+  font-size: 1.15rem;
+}
+.specs span {
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+.reserva-box {
+  position: sticky;
+  top: 90px;
+  padding: 24px;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
 }
-.pasos-lista b {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 10px;
-  border-radius: 50%;
-  background: var(--verde);
-  color: #fff;
+.reserva-box .estado {
+  border: 1px solid var(--borde);
+  box-shadow: none;
+}
+.reserva-box > .precio {
+  margin: 10px 0 6px;
+  font-size: 2rem;
+}
+.reserva-box > .button,
+.reserva-box > button {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 13px;
 }
 
-/* ===== Panel (cifras y barras) ===== */
+.reserva-box ul {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+.similares-titulo {
+  margin: 50px 0 16px;
+}
+
+/* Resumen y métodos de pago al reservar */
+.resumen {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  margin-top: 0;
+}
+.resumen-foto {
+  overflow: hidden;
+  border-radius: 10px;
+}
+.opcion-pago {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.opcion-pago.activa {
+  border-color: var(--verde);
+  background: var(--verde-claro);
+}
+.opcion-pago span {
+  display: flex;
+  flex-direction: column;
+}
+.opcion-pago small {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 16px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+}
+.total strong {
+  color: var(--verde-oscuro);
+  font-size: 1.5rem;
+}
+
+/* Círculo con icono (ventajas de la portada y confirmación de reserva) */
+.icono-circulo {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--verde-claro);
+}
+.icono-circulo.grande {
+  width: 76px;
+  height: 76px;
+}
+.icono-circulo svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===== Panel: cifras y barras ===== */
 .tarjetas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 18px;
-  margin: 24px 0;
 }
 .cifra {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 18px 20px;
-  background: #fff;
   border: 1px solid var(--borde);
   border-left: 5px solid var(--verde);
   border-radius: var(--radio);
+  background: #fff;
   box-shadow: var(--sombra);
 }
 .cifra span {
+  color: var(--texto-suave);
   font-size: 0.78rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--texto-suave);
 }
 .cifra strong {
-  font-size: 1.8rem;
   color: var(--verde-oscuro);
+  font-size: 1.8rem;
 }
 .barra {
   display: grid;
-  grid-template-columns: 130px 1fr 40px;
-  gap: 12px;
+  grid-template-columns: 140px 1fr 40px;
   align-items: center;
+  gap: 12px;
   margin: 10px 0;
   font-size: 0.9rem;
 }
@@ -381,319 +577,63 @@ th {
   transition: width 0.4s;
 }
 
+@media (max-width: 850px) {
+  .detalle-grid,
+  .resumen {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 650px) {
-  form {
+  .formulario form {
     grid-template-columns: 1fr;
   }
   td,
   th {
-    padding: 7px;
-    font-size: 0.8rem;
-  }
-  .hero {
-    padding: 40px 5% 70px;
+    padding: 8px;
+    font-size: 0.82rem;
   }
 }
 
-/* ===== Filtros del listado ===== */
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  margin: 0 0 8px;
-  padding: 14px 16px;
-  background: #fff;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-  position: relative;
-  top: -34px;
-}
-.chips,
-.selectores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chip {
-  background: #fff;
-  color: var(--texto);
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  padding: 8px 16px;
-}
-.chip:hover {
-  background: var(--verde-claro);
-}
-.chip.activo {
-  background: var(--verde);
-  border-color: var(--verde);
-  color: #fff;
-}
-.selectores select {
-  padding: 9px 12px;
-  font-size: 0.88rem;
-}
-.resultados-titulo {
-  margin-top: 0;
-}
-
-/* Las tarjetas enlazan al detalle sin parecer enlaces */
-.property-card a {
-  color: inherit;
-  text-decoration: none;
-}
-.property-card h3 a:hover {
-  color: var(--verde);
-}
-
-/* ===== Detalle de propiedad ===== */
-.volver {
-  display: inline-block;
-  margin-bottom: 18px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.detalle-grid {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 36px;
-  align-items: start;
-}
-.detalle-foto {
-  overflow: hidden;
-  margin-bottom: 20px;
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-}
 .detalle-foto img {
   aspect-ratio: 16 / 9;
 }
-.etiqueta {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--verde-claro);
-  color: var(--verde);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.specs {
+
+/* ===== Visitas ===== */
+.parada {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: 1fr 110px auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+.visita-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
-  margin: 20px 0 26px;
 }
-.specs div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 16px;
-  background: #fff;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
+.visita-cabecera h2::first-letter {
+  text-transform: uppercase;
 }
-.specs strong {
-  font-size: 1.15rem;
-  color: var(--verde-oscuro);
-}
-.specs span {
-  font-size: 0.78rem;
-  color: var(--texto-suave);
-}
-.reserva-box {
-  position: sticky;
-  top: 90px;
-  padding: 24px;
-  background: #fff;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-}
-.reserva-box .estado {
-  box-shadow: none;
-  border: 1px solid var(--borde);
-}
-.reserva-box .precio {
-  margin: 10px 0 6px;
-  font-size: 2rem;
-}
-.reserva-box .button,
-.reserva-box button {
-  width: 100%;
-  margin: 8px 0 14px;
-  padding: 13px;
-}
-.reserva-box ul {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 0.85rem;
-  color: var(--texto-suave);
-  line-height: 1.8;
-}
-.similares-titulo {
-  margin: 50px 0 16px;
-}
-@media (max-width: 850px) {
-  .detalle-grid {
-    grid-template-columns: 1fr;
-  }
-  .filtros {
-    top: -20px;
-  }
-}
-
-/* Las pantallas internas se centran con un ancho máximo; la portada (app-propiedades) usa todo el ancho.
-   Va aquí y no en layout.css porque esas pantallas las inserta el router y no reciben los estilos del layout. */
-.content > :not(app-propiedades):not(router-outlet) {
-  display: block;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 40px 5%;
-}
-
-/* ===== Portada: ventajas bajo el buscador ===== */
-.ventajas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 26px;
-  margin: 22px 0 0;
+.recorrido {
+  margin: 16px 0 10px;
   padding: 0;
   list-style: none;
-  font-size: 0.92rem;
-  color: #e4f0ea;
 }
-.ventajas li {
+.recorrido li {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 18px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borde);
 }
-.ventajas svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: #9fe0c6;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.recorrido li > strong {
+  min-width: 52px;
+  color: var(--verde);
 }
-
-/* ===== Cómo funciona: pasos con icono ===== */
-.pasos {
-  margin-top: 70px;
-  text-align: center;
-}
-.pasos h2 {
-  font-size: 1.8rem;
-  margin: 10px 0 28px;
-}
-.pasos-lista {
-  position: relative;
-  text-align: center;
-}
-.pasos-lista > div {
-  padding: 28px 22px;
-  box-shadow: var(--sombra);
-}
-.paso-icono {
-  display: inline-grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin-bottom: 14px;
-  border-radius: 50%;
-  background: var(--verde-claro);
-}
-.paso-icono svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: var(--verde);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* ===== Llamado a publicar (solo si no hay sesión) ===== */
-.llamado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 60px;
-  padding: 34px 40px;
-  border-radius: 18px;
-  background: linear-gradient(100deg, var(--verde-oscuro), var(--verde));
-  color: #fff;
-}
-.llamado h2 {
-  margin-bottom: 4px;
-  color: #fff;
-}
-.llamado p {
-  margin: 0;
-  color: #d3e7de;
-}
-.llamado button {
-  background: #fff;
-  border-color: #fff;
-  color: var(--verde-oscuro);
-  padding: 13px 26px;
-}
-.llamado button:hover {
-  background: var(--verde-claro);
-}
-
-/* ===== Explora por ciudad ===== */
-.ciudades {
-  margin-top: 64px;
-}
-.ciudades h2 {
-  font-size: 1.6rem;
-  margin-bottom: 18px;
-}
-.ciudades-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 16px;
-}
-.ciudad {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 170px;
-  padding: 18px;
-  border-radius: var(--radio);
-  background-size: cover;
-  background-position: center;
-  color: #fff;
+.recorrido a {
+  font-weight: 600;
   text-decoration: none;
-  box-shadow: var(--sombra);
-  transition: transform 0.15s;
-}
-.ciudad:hover {
-  transform: translateY(-3px);
-}
-.ciudad strong {
-  font-size: 1.2rem;
-}
-.ciudad span {
-  font-size: 0.85rem;
-  opacity: 0.9;
-}
-
-/* ===== Ventajas ===== */
-.beneficios {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 28px;
-  margin-top: 64px;
-  text-align: center;
-}
-.beneficios p {
-  max-width: 300px;
-  margin: 0 auto;
 }

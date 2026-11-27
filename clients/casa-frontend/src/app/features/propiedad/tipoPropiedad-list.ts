@@ -28,14 +28,14 @@ export class TipoPropiedadList implements OnInit {
         this.cargando.set(false);
       },
       error: () => {
-        this.error.set('No se pudo cargar la lista de tipos-propiedad.');
+        this.error.set('No se pudo cargar la lista de tipos de propiedad.');
         this.cargando.set(false);
       },
     });
   }
 
   eliminar(id: number): void {
-    if (!confirm(`¿Seguro que quieres eliminar la categoría ${id}?`)) {
+    if (!confirm(`¿Seguro que quieres eliminar este tipo de propiedad?`)) {
       return;
     }
     this.errorAccion.set(null);
@@ -43,11 +43,11 @@ export class TipoPropiedadList implements OnInit {
       next: () => this.cargar(),
       error: (err: HttpErrorResponse) => {
         if (err.status === 500) {
-          this.errorAccion.set('No se puede eliminar: la categoría tiene propiedades asociados.');
+          this.errorAccion.set('No se puede eliminar: hay propiedades de este tipo.');
         } else if (err.status === 403) {
           this.errorAccion.set('No tienes permiso para esta acción.');
         } else {
-          this.errorAccion.set('No se pudo eliminar la categoría.');
+          this.errorAccion.set('No se pudo eliminar el tipo de propiedad.');
         }
       },
     });

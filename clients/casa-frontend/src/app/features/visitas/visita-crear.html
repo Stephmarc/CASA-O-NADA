@@ -1,0 +1,56 @@
+<a routerLink="/" class="volver">← Volver a propiedades</a>
+
+<section class="panel formulario">
+  <h1>Agendar visita</h1>
+  <p>Elige un día y hasta {{ maximo }} propiedades. Las visitas son de 09:00 a 17:00, con al menos una hora entre una y otra.</p>
+
+  <form (ngSubmit)="confirmar()">
+    <label>
+      Fecha de la visita
+      <input type="date" name="fecha" [(ngModel)]="fecha" [min]="fechaMinima" required />
+    </label>
+
+    <div class="ancho-completo">
+      <h2>Propiedades a visitar</h2>
+
+      @for (p of paradas(); track p.propiedad.id) {
+        <div class="parada">
+          <div>
+            <strong>{{ p.propiedad.nombre }}</strong>
+            <small class="secundario-texto">{{ p.propiedad.direccion }}, {{ p.propiedad.ciudad }}</small>
+          </div>
+          <select [name]="'hora' + p.propiedad.id" [(ngModel)]="p.hora" aria-label="Hora">
+            @for (h of horas; track h) {
+              <option [value]="h">{{ h }}</option>
+            }
+          </select>
+          <button type="button" class="enlace peligro-texto" (click)="quitar(p.propiedad.id)">Quitar</button>
+        </div>
+      } @empty {
+        <p>Aún no agregaste propiedades.</p>
+      }
+
+      @if (paradas().length < maximo) {
+        <div class="con-boton">
+          <select name="seleccion" [(ngModel)]="seleccion" aria-label="Propiedad">
+            <option [ngValue]="0">Agregar otra propiedad…</option>
+            @for (p of restantes(); track p.id) {
+              <option [ngValue]="p.id">{{ p.nombre }} · {{ p.ciudad }}</option>
+            }
+          </select>
+          <button type="button" class="secundario" [disabled]="!seleccion" (click)="agregar()">Agregar</button>
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="error ancho-completo">{{ error() }}</p>
+    }
+
+    <div class="botones ancho-completo">
+      <button type="submit" [disabled]="enviando() || paradas().length === 0">
+        {{ enviando() ? 'Agendando…' : 'Confirmar visita' }}
+      </button>
+    </div>
+  </form>
+</section>

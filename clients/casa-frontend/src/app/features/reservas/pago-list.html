@@ -1,34 +1,47 @@
+<div class="encabezado">
+  <div>
+    <h1>Pagos</h1>
+    <p>Todos los pagos de reservas registrados en la plataforma.</p>
+  </div>
+</div>
+
 @if (cargando()) {
-  <p>Cargando pagos...</p>
+  <p>Cargando pagos…</p>
 } @else if (error()) {
   <p class="error">{{ error() }}</p>
 } @else {
-  <table>
-    <thead>
-      <tr>
-        <th>Pago</th>
-        <th>Reserva</th>
-        <th>Monto</th>
-        <th>Método</th>
-        <th>Estado</th>
-        <th>Fecha</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (pago of pagos(); track pago.id) {
+  <div class="tabla">
+    <table>
+      <thead>
         <tr>
-          <td>#{{ pago.id }}</td>
-          <td>#{{ pago.reservaId }}</td>
-          <td>{{ pago.monto }}</td>
-          <td>{{ pago.metodoPago }}</td>
-          <td>{{ pago.estado }}</td>
-          <td>{{ pago.fechaPago }}</td>
+          <th>Pago</th>
+          <th>Reserva</th>
+          <th>Monto</th>
+          <th>Método</th>
+          <th>Fecha</th>
+          <th>Estado</th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="6">No hay pagos registrados.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (pago of pagos(); track pago.id) {
+          <tr>
+            <td>#{{ pago.id }}</td>
+            <td>#{{ pago.reservaId }}</td>
+            <td>S/ {{ pago.monto }}</td>
+            <td>{{ metodo(pago.metodoPago) }}</td>
+            <td>{{ fechaLocal(pago.fechaPago) | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <span class="pastilla" [class.verde]="pago.estado === 'VALIDADO'" [class.roja]="pago.estado !== 'VALIDADO'">
+                {{ pago.estado === 'VALIDADO' ? 'Aprobado' : 'Rechazado' }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No hay pagos registrados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }

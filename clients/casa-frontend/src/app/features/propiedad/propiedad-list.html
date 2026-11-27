@@ -1,0 +1,63 @@
+<div class="encabezado">
+  <div>
+    <h1>{{ auth.tieneRol('ADMIN') ? 'Propiedades' : 'Mis propiedades' }}</h1>
+    <p>{{ auth.tieneRol('ADMIN') ? 'Todas las propiedades publicadas y no publicadas.' : 'Las propiedades que publicaste en CASA O NADA.' }}</p>
+  </div>
+  <a class="button" routerLink="/mis-propiedades/nueva">+ Nueva propiedad</a>
+</div>
+
+@if (errorAccion()) {
+  <p class="error">{{ errorAccion() }}</p>
+}
+
+@if (cargando()) {
+  <p>Cargando propiedades…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Propiedad</th>
+          <th>Tipo</th>
+          <th>Ciudad</th>
+          <th>Reserva</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of propiedades(); track p.id) {
+          <tr>
+            <td>
+              <strong>{{ p.nombre }}</strong>
+              <small class="secundario-texto">{{ p.direccion }}</small>
+            </td>
+            <td>{{ p.tipoPropiedad?.nombre }}</td>
+            <td>{{ p.ciudad }}</td>
+            <td>S/ {{ p.precio }}</td>
+            <td>
+              @if (!p.activo) {
+                <span class="pastilla gris">No publicada</span>
+              } @else if (p.stock === 1) {
+                <span class="pastilla verde">Disponible</span>
+              } @else {
+                <span class="pastilla roja">Reservada</span>
+              }
+            </td>
+            <td class="celda-acciones">
+              <a class="enlace" [routerLink]="['/propiedad', p.id]">Ver</a>
+              <a class="enlace" [routerLink]="['/mis-propiedades', p.id, 'editar']">Editar</a>
+              <button class="enlace peligro-texto" (click)="eliminar(p)">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">Aún no tienes propiedades. Publica la primera con "Nueva propiedad".</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

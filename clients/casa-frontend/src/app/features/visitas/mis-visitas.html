@@ -1,0 +1,51 @@
+<div class="encabezado">
+  <div>
+    <h1>Mis visitas</h1>
+    <p>Las propiedades que vas a conocer y a qué hora.</p>
+  </div>
+  <a class="button" routerLink="/visitas/nueva">+ Agendar visita</a>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p>Cargando tus visitas…</p>
+} @else {
+  @for (v of visitas(); track v.id) {
+    <section class="panel visita">
+      <div class="visita-cabecera">
+        <div>
+          <h2>{{ v.fecha + 'T00:00' | date: "EEEE d 'de' MMMM" }}</h2>
+          <small class="secundario-texto">Visita #{{ v.id }} · {{ v.detalles.length }} {{ v.detalles.length === 1 ? 'propiedad' : 'propiedades' }}</small>
+        </div>
+        <span class="pastilla" [class.verde]="v.estado === 'PROGRAMADA'" [class.gris]="v.estado === 'CANCELADA'">
+          {{ v.estado === 'PROGRAMADA' ? 'Programada' : 'Cancelada' }}
+        </span>
+      </div>
+
+      <ul class="recorrido">
+        @for (d of v.detalles; track d.idPropiedad) {
+          <li>
+            <strong>{{ d.hora.slice(0, 5) }}</strong>
+            <div>
+              <a [routerLink]="['/propiedad', d.idPropiedad]">{{ d.nombrePropiedad }}</a>
+              <small class="secundario-texto">{{ d.direccion }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (puedeCancelar(v)) {
+        <button type="button" class="enlace peligro-texto" (click)="cancelar(v)">Cancelar visita</button>
+      }
+    </section>
+  } @empty {
+    <section class="panel vacio">
+      <h2>Aún no tienes visitas</h2>
+      <p>Agenda una visita para conocer las propiedades antes de reservar.</p>
+      <a class="button" routerLink="/visitas/nueva">Agendar visita</a>
+    </section>
+  }
+}
